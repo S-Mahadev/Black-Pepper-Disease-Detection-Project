@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Black Pepper Disease Detection</title>
+	<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+	<div class="container">
+		<div class="header">
+			<div class="title">Black Pepper Disease Detection</div>
+			<nav class="nav"><a href="/">Single</a><a href="/batch">Batch</a></nav>
+		</div>
+		<div class="grid">
+			<div class="panel">
+				<div class="input-row">
+					<input type="file" id="file" accept="image/*" />
+					<button id="btn">Predict</button>
+				</div>
+				<div class="preview" id="preview"><span>Image preview</span></div>
+			</div>
+			<div class="panel">
+				<div class="kv"><span>Disease</span><span id="disease" class="badge">—</span></div>
+				<div class="kv"><span>Confidence</span><span id="confidence">—</span></div>
+				<div class="kv"><span>Severity</span><span id="severity">—</span></div>
+				<div class="kv"><span>Survival rate</span><span id="survival">—</span></div>
+				<div class="kv"><span>Recommendation</span></div>
+				<div class="code" id="rec">—</div>
+			</div>
+		</div>
+		<footer>Model: ResNet18 • Size 224 • Transfer learning • Accuracy ~98%</footer>
+	</div>
+	<script>
+	const fileEl = document.getElementById('file');
+	const btn = document.getElementById('btn');
+	const prev = document.getElementById('preview');
+	const disease = document.getElementById('disease');
+	const confidence = document.getElementById('confidence');
+	const severity = document.getElementById('severity');
+	const survival = document.getElementById('survival');
+	const rec = document.getElementById('rec');
+
+	fileEl.addEventListener('change', () => {
+		const f = fileEl.files[0];
+		if (!f) return;
+		const url = URL.createObjectURL(f);
+		prev.innerHTML = `<img src="${url}">`;
+	});
+
+	function badgeClass(name){
+		if (!name) return '';
+		if (name.includes('healthy')) return 'badge healthy';
+		if (name.includes('blight')) return 'badge blight';
+		if (name.includes('virus')) return 'badge virus';
+		return 'badge';
+	}
+
+	btn.addEventListener('click', async () => {
+		const f = fileEl.files[0];
+		if (!f) return;
+		btn.disabled = true; btn.textContent = 'Predicting…';
+		const data = new FormData(); data.append('file', f);
+		const res = await fetch('/api/predict', { method:'POST', body:data });
+		const json = await res.json();
+		disease.className = badgeClass(json.disease);
+		disease.textContent = json.disease || '—';
+		confidence.textContent = json.confidence!=null ? (json.confidence*100).toFixed(2)+"%" : '—';
+		severity.textContent = json.severity!=null ? (json.severity*100).toFixed(1)+"%" : '—';
+		survival.textContent = json.survival_rate!=null ? (json.survival_rate*100).toFixed(1)+"%" : '—';
+		rec.textContent = json.recommendation || '—';
+		btn.disabled = false; btn.textContent = 'Predict';
+	});
+	</script>
+</body>
+</html>

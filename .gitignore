@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+black_pepper_toolkit.zip
+models/*.pt
+black_pepper_healthy/
+black_pepper_leaf_blight/
+black_pepper_yellow_mottle_virus/
+dataset/

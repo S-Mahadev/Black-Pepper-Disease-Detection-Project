@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Black Pepper Web App",
+      "type": "python",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["src.web.app:app", "--host", "127.0.0.1", "--port", "8002", "--reload"],
+      "env": {
+        "WEIGHTS_PATH": "/Users/mahadev/datasets/Black pepper /models/resnet18.pt"
+      },
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python"
+    }
+  ]
+}
+

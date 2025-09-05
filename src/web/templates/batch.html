@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Batch Predictions - Black Pepper</title>
+	<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+	<div class="container">
+		<div class="header">
+			<div class="title">Batch Predictions</div>
+			<nav class="nav"><a href="/">Single</a><a href="/batch">Batch</a></nav>
+		</div>
+		<div class="panel" style="margin-bottom:16px;">
+			<div class="input-row">
+				<input type="file" id="files" accept="image/*" multiple />
+				<button id="btn-json">Predict (JSON)</button>
+				<button id="btn-csv">Download CSV</button>
+			</div>
+			<div class="progress"><span id="bar"></span></div>
+		</div>
+		<div class="panel">
+			<pre class="code" id="out">—</pre>
+		</div>
+		<footer>Upload multiple leaf images, get JSON on-screen or a CSV download.</footer>
+	</div>
+	<script>
+	const filesEl = document.getElementById('files');
+	const btnJson = document.getElementById('btn-json');
+	const btnCsv = document.getElementById('btn-csv');
+	const bar = document.getElementById('bar');
+	const out = document.getElementById('out');
+
+	btnJson.addEventListener('click', async () => {
+		if (!filesEl.files.length) return;
+		btnJson.disabled = true; out.textContent = 'Running…'; bar.style.width='30%';
+		const data = new FormData(); for (const f of filesEl.files) data.append('files', f);
+		const res = await fetch('/api/predict-multi', { method:'POST', body:data });
+		bar.style.width='70%';
+		const json = await res.json();
+		out.textContent = JSON.stringify(json, null, 2);
+		bar.style.width='100%'; setTimeout(()=>bar.style.width='0%', 500);
+		btnJson.disabled = false;
+	});
+
+	btnCsv.addEventListener('click', async () => {
+		if (!filesEl.files.length) return;
+		btnCsv.disabled = true; bar.style.width='30%';
+		const data = new FormData(); for (const f of filesEl.files) data.append('files', f);
+		const res = await fetch('/api/predict-multi-csv', { method:'POST', body:data });
+		bar.style.width='70%';
+		const blob = await res.blob();
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a'); a.href=url; a.download='predictions.csv'; a.click(); URL.revokeObjectURL(url);
+		bar.style.width='100%'; setTimeout(()=>bar.style.width='0%', 500);
+		btnCsv.disabled = false;
+	});
+	</script>
+</body>
+</html>

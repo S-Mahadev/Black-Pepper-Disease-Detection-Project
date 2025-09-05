@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Debug - Black Pepper Disease Detection</title>
+    <style>
+        body { 
+            background: #0b1220; 
+            color: #e5e7eb; 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+        }
+        .test-section { 
+            background: #111827; 
+            border: 1px solid #1f2937; 
+            border-radius: 10px; 
+            padding: 20px; 
+            margin: 20px 0; 
+        }
+        button { 
+            background: #2563eb; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+        }
+        input[type="file"] { 
+            margin: 10px 0; 
+        }
+        .result { 
+            background: #0b1220; 
+            border: 1px solid #1f2937; 
+            padding: 15px; 
+            border-radius: 5px; 
+            margin: 10px 0; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Debug - Black Pepper Disease Detection</h1>
+        
+        <div class="test-section">
+            <h2>Test 1: Basic Page Load</h2>
+            <p>If you can see this text, the page is loading correctly.</p>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 2: API Connection</h2>
+            <button onclick="testAPI()">Test API Connection</button>
+            <div id="api-result" class="result">Click button to test</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 3: File Upload</h2>
+            <input type="file" id="test-file" accept="image/*" />
+            <button onclick="testUpload()">Test Upload</button>
+            <div id="upload-result" class="result">Select a file and click test</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Test 4: Original App</h2>
+            <p><a href="http://127.0.0.1:8000" target="_blank">Open Original App</a></p>
+        </div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const result = document.getElementById('api-result');
+            result.innerHTML = 'Testing...';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/predict', {
+                    method: 'POST',
+                    body: new FormData()
+                });
+                
+                if (response.ok) {
+                    result.innerHTML = 'API is responding (Method Not Allowed is expected for empty POST)';
+                } else {
+                    result.innerHTML = 'API Error: ' + response.status;
+                }
+            } catch (error) {
+                result.innerHTML = 'Connection Error: ' + error.message;
+            }
+        }
+        
+        async function testUpload() {
+            const fileInput = document.getElementById('test-file');
+            const result = document.getElementById('upload-result');
+            
+            if (!fileInput.files[0]) {
+                result.innerHTML = 'Please select a file first';
+                return;
+            }
+            
+            result.innerHTML = 'Uploading...';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                
+                const response = await fetch('http://127.0.0.1:8000/api/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                result.innerHTML = 'Success! Result: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.innerHTML = 'Upload Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
