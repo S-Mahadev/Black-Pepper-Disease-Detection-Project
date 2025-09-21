@@ -1,57 +1,86 @@
-## Black Pepper Disease Detection Toolkit
+## Comprehensive Black Pepper Disease Detection System
 
-This toolkit provides:
-- Disease classification for black pepper leaves
-- Severity estimation from images
-- Survival rate estimation based on disease and severity
-- Pesticide recommendations (parsing a provided PDF report when possible)
+This advanced toolkit provides:
+- **20+ Disease Detection** - Comprehensive coverage of fungal, bacterial, viral, nutritional, and environmental disorders
+- **Multiple Model Architectures** - EfficientNet, ResNet, Vision Transformer support
+- **Advanced Analysis** - Disease classification, severity estimation, survival rate prediction
+- **Treatment Recommendations** - Detailed pesticide and treatment suggestions
+- **Web Interface** - User-friendly web application with comprehensive disease information
+- **Batch Processing** - Handle multiple images efficiently
+- **API Integration** - RESTful API for system integration
 
-### Dataset layout
-Place your folders like this (already present):
-- `black_pepper_healthy/`
-- `black_pepper_leaf_blight/`
-- `black_pepper_yellow_mottle_virus/`
+### Supported Diseases (20+ Classes)
 
-### Install
+**Fungal Diseases:** Anthracnose, Foot Rot, Leaf Blight, Powdery Mildew, Stem Blight, Root Rot, Cercospora Leaf Spot, Alternaria Leaf Spot, Rust, Black Spot
+
+**Bacterial Diseases:** Bacterial Leaf Spot, Bacterial Wilt, Crown Gall, Soft Rot
+
+**Viral Diseases:** Yellow Mottle Virus, Mosaic Virus, Leaf Curl Virus, Stunt Virus
+
+**Nutritional Disorders:** Nitrogen, Phosphorus, Potassium, Magnesium, Iron Deficiencies
+
+**Environmental Disorders:** Sunburn, Water Stress, Salt Toxicity
+
+**Healthy Plants:** Disease-free plants
+
+## Quick Start
+
+### 1. Installation
 ```bash
+# Clone and setup
+git clone <repository-url>
+cd black-pepper-disease-detection
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+
+# Quick setup (creates dataset structure)
+python quick_start.py --setup
 ```
 
-### Train
+### 2. Training
 ```bash
-python -m src.train --data_dir "." --output "models/resnet18.pt" --epochs 10
+# Basic training with EfficientNet-B0
+python -m src.train --data_dir dataset --output models/efficientnet_b0.pt --epochs 50
+
+# Advanced training with class weights
+python -m src.train --data_dir dataset --model efficientnet_b1 --epochs 100 --class_weights
 ```
 
-### Inference on a single image
+### 3. Prediction
 ```bash
-python -m src.infer --image path/to/image.jpg --weights models/resnet18.pt
+# Single image
+python -m src.infer --image path/to/image.jpg --weights models/efficientnet_b0.pt
+
+# Batch processing
+python -m src.batch_infer --images_dir dataset/test --weights models/efficientnet_b0.pt --out results.csv
 ```
 
-### CLI with all features
+### 4. Web Application
 ```bash
-python -m src.cli predict --image path/to/image.jpg --weights models/resnet18.pt \
-  --report "2022_26_PROJECT_PHASE___I_REPORT_LaTex_TEMPLATE__NEW___1___1___1___1_ (5).pdf"
-```
-
-### Notes
-
-### Web app (FastAPI)
-```bash
+# Start web app
 python -m uvicorn src.web.app:app --reload
-# open http://127.0.0.1:8000
+# Open http://localhost:8000
 ```
 
-### Batch inference
-```bash
-python -m src.batch_infer --images_dir dataset/black_pepper_leaf_blight --weights models/resnet18.pt --out results/predictions.csv
-```
+## Model Architectures
 
-### Results
-- See `results/` for confusion matrix, report and predictions.
+- **EfficientNet-B0** (Default) - Best speed/accuracy balance
+- **EfficientNet-B1/B2** - Higher accuracy
+- **ResNet18** - Fast, resource-efficient
+- **Vision Transformer** - Best for large datasets
 
-### License
+## Features
+
+- **20+ Disease Classes** - Comprehensive coverage
+- **Multiple Models** - Choose the best for your needs
+- **Web Interface** - User-friendly prediction interface
+- **Batch Processing** - Handle multiple images
+- **API Integration** - RESTful API endpoints
+- **Detailed Reports** - Disease information and recommendations
+
+## Documentation
+
+For detailed documentation, see [COMPREHENSIVE_DISEASE_DETECTION.md](COMPREHENSIVE_DISEASE_DETECTION.md)
+
+## License
 MIT
-
-- Training expects the three class folders listed above within the `--data_dir` path.
-- Severity is estimated by simple color/texture heuristics; you can improve it with masks/segmentation in the future.
